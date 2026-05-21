@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CyberPass Interactive</title>
+    <style>
+        :root {
+            --neon-blue: #00d2ff;
+            --neon-purple: #9d50bb;
+            --bg-dark: #0f172a;
+        }
+
+        body {
+            background: var(--bg-dark);
+            color: white;
+            font-family: 'Segoe UI', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            overflow: hidden;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(15px);
+            padding: 2.5rem;
+            border-radius: 24px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            width: 380px;
+            text-align: center;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+            z-index: 10;
+        }
+
+        /* Password Display Box */
+        .display-box {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            cursor: pointer;
+            position: relative;
+            transition: all 0.3s;
+            border: 1px dashed var(--neon-blue);
+        }
+
+        .display-box:hover {
+            background: rgba(0, 210, 255, 0.1);
+            transform: scale(1.02);
+        }
+
+        #password {
+            font-family: 'Courier New', monospace;
+            font-size: 1.4rem;
+            color: var(--neon-blue);
+            letter-spacing: 2px;
+            word-break: break-all;
+        }
+
+        /* Settings Grid */
+        .settings {
+            display: grid;
+            gap: 15px;
+            text-align: left;
+        }
+
+        .setting-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        input[type="range"] {
+            flex: 1;
+            margin-left: 15px;
+            accent-color: var(--neon-blue);
+        }
+
+        /* Checkbox styling */
+        input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+
+        /* Generate Button with Pulse */
+        .gen-btn {
+            width: 100%;
+            padding: 15px;
+            margin-top: 25px;
+            border: none;
+            border-radius: 12px;
+            background: linear-gradient(45deg, var(--neon-blue), var(--neon-purple));
+            color: white;
+            font-weight: bold;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .gen-btn:active { transform: scale(0.95); }
+
+        /* Floating particles background */
+        .particles {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0; left: 0;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+
+<div class="particles" id="particles"></div>
+
+<div class="container">
+    <h2 style="margin-top:0">CyberPass <span style="font-size: 0.8rem; vertical-align: middle; opacity: 0.6;">v2.0</span></h2>
+    
+    <div class="display-box" onclick="copyToClipboard()">
+        <span id="password">********</span>
+        <div style="font-size: 0.6rem; margin-top: 8px; opacity: 0.5;">CLICK TO COPY</div>
+    </div>
+
+    <div class="settings">
+        <div class="setting-item">
+            <span>Length: <b id="lengthVal" style="color:var(--neon-blue)">16</b></span>
+            <input type="range" id="length" min="8" max="32" value="16">
+        </div>
+        <div class="setting-item">
+            <label>Include Numbers (0-9)</label>
+            <input type="checkbox" id="numbers" checked>
+        </div>
+        <div class="setting-item">
+            <label>Special Characters (!@#)</label>
+            <input type="checkbox" id="symbols" checked>
+        </div>
+    </div>
+
+    <button class="gen-btn" onclick="scrambleEffect()">Generate Secure Key</button>
+</div>
+
+<script>
+    const passEl = document.getElementById('password');
+    const lengthInp = document.getElementById('length');
+    const lengthVal = document.getElementById('lengthVal');
+
+    // 1. Scramble Animation Effect
+    function scrambleEffect() {
+        const finalPass = createPassword();
+        const chars = "!@#$%^&*()_+1234567890ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+        let iterations = 0;
+        
+        const interval = setInterval(() => {
+            passEl.innerText = finalPass.split("")
+                .map((char, index) => {
+                    if(index < iterations) return finalPass[index];
+                    return chars[Math.floor(Math.random() * chars.length)];
+                }).join("");
+            
+            if(iterations >= finalPass.length) clearInterval(interval);
+            iterations += 1/2; 
+        }, 30);
+    }
+
+    // 2. Core Logic
+    function createPassword() {
+        const length = lengthInp.value;
+        const hasNum = document.getElementById('numbers').checked;
+        const hasSym = document.getElementById('symbols').checked;
+
+        let charset = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ";
+        if (hasNum) charset += "0123456789";
+        if (hasSym) charset += "!@#$%^&*()_+";
+
+        let password = "";
+        for (let i = 0; i < length; i++) {
+            password += charset.charAt(Math.floor(Math.random() * charset.length));
+        }
+        return password;
+    }
+
+    // 3. Copy to Clipboard with Feedback
+    function copyToClipboard() {
+        const text = passEl.innerText;
+        navigator.clipboard.writeText(text);
+        
+        const originalText = passEl.innerText;
+        passEl.innerText = "COPIED! ✅";
+        passEl.style.color = "#22c55e";
+        
+        setTimeout(() => {
+            passEl.innerText = originalText;
+            passEl.style.color = "var(--neon-blue)";
+        }, 1000);
+    }
+
+    // 4. Update Length Value Live
+    lengthInp.oninput = () => lengthVal.innerText = lengthInp.value;
+
+    // 5. Initial Load
+    scrambleEffect();
+</script>
+
+</body>
+</html>
